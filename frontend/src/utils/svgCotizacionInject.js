@@ -290,6 +290,7 @@ export function injectCotizacionPage1(svgEl, unit, salesPlan, helpers) {
 
 /**
  * Página 2: filas de calendario (mismo número de filas que la plantilla) + financiamiento.
+ * Devuelve cuántas filas de payMeta se pintaron (capacidad de la plantilla), para paginar el resto.
  */
 export function injectCotizacionPage2(svgEl, payMeta, finVals, helpers) {
   const { formatPrice, formatPaymentDateSlash } = helpers;
@@ -319,4 +320,5 @@ export function injectCotizacionPage2(svgEl, payMeta, finVals, helpers) {
     setTextPlainContent(conceptEls[i], '', '0');
     setTextPlainContent(dateEls[i], '', '0');
   }
+  return paySlice.length;
 }

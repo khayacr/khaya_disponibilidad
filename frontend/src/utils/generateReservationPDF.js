@@ -259,12 +259,19 @@ export async function generateReservationPDF(unit, salesPlan) {
   });
   addCotizacionFooterLinks(doc, pageW, pageH);
 
-  doc.addPage();
-
-  await drawSvgTemplatePage(doc, 'pdf-templates/cotizacion-02.svg', pageW, pageH, (svgEl) => {
-    injectCotizacionPage2(svgEl, payMeta, finVals, injectHelpers);
-  });
-  addCotizacionFooterLinks(doc, pageW, pageH);
+  // La plantilla de la página 2 tiene filas fijas: si el calendario no cabe, seguir en páginas extra.
+  let offset = 0;
+  do {
+    let drawn = 0;
+    doc.addPage();
+    // eslint-disable-next-line no-loop-func
+    await drawSvgTemplatePage(doc, 'pdf-templates/cotizacion-02.svg', pageW, pageH, (svgEl) => {
+      drawn = injectCotizacionPage2(svgEl, payMeta.slice(offset), finVals, injectHelpers);
+    });
+    addCotizacionFooterLinks(doc, pageW, pageH);
+    if (drawn <= 0) break;
+    offset += drawn;
+  } while (offset < payMeta.length);
 
   const dateStr = new Date().toISOString().split('T')[0];
   doc.save(`Cotizacion_${unit.code}_${dateStr}.pdf`);
